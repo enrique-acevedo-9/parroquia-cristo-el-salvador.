@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parroquia Cristo el Salvador — Panel Administrativo</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Menú lateral (Sidebar de escritorio / deslizable en móvil) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">⛪</div>
+        <div>
+          <h2>Cristo el Salvador</h2>
+          <span>Panel Administrativo</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="agenda">
+          <span class="nav-icon">📅</span> Agenda y Horarios
+        </button>
+        <button class="nav-btn" data-tab="reservas">
+          <span class="nav-icon">⛪</span> Reservas y Pagos
+        </button>
+        <button class="nav-btn" data-tab="catequesis">
+          <span class="nav-icon">🕊️</span> Catequesis
+        </button>
+        <button class="nav-btn" data-tab="reportes">
+          <span class="nav-icon">📊</span> Caja y Reportes
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="role-badge">Sesión: Secretaría</div>
+      </div>
+    </aside>
+
+    <!-- Fondo oscuro para cerrar menú en móvil -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Contenido Principal -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">≡</button>
+          <div>
+            <h1 id="page-title">Agenda y Horarios</h1>
+            <span class="subtitle">Parroquia Cristo el Salvador · Gestión Interna</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-nueva-reserva">+ Nueva Reserva</button>
+      </header>
+
+      <main class="content">
+        <!-- 1. AGENDA -->
+        <section id="tab-agenda" class="section active">
+          <div class="card intro-card">
+            <div class="card-title">
+              <span>Bloques Horarios Oficiales (Hoy)</span>
+              <span class="badge b-green">En línea</span>
+            </div>
+            <p class="meta">Los horarios exclusivos (Bodas, Bautizos y Difuntos Individuales) se bloquean solos para evitar cruces.</p>
+          </div>
+          <div id="agenda-list" class="agenda-grid"></div>
+        </section>
+
+        <!-- 2. RESERVAS -->
+        <section id="tab-reservas" class="section">
+          <div class="section-header">
+            <h3>Bodas, Bautizos y Difuntos</h3>
+          </div>
+          <div id="reservas-list" class="cards-grid"></div>
+        </section>
+
+        <!-- 3. CATEQUESIS -->
+        <section id="tab-catequesis" class="section">
+          <div class="card intro-card">
+            <div class="card-title">
+              <span>Primera Comunión y Confirmación</span>
+              <span class="badge b-purple">Promo 2026</span>
+            </div>
+            <p class="meta">Control de cuotas, abonos parciales y documentos pendientes.</p>
+          </div>
+          <div id="catequesis-list" class="cards-grid"></div>
+        </section>
+
+        <!-- 4. CAJA / REPORTES -->
+        <section id="tab-reportes" class="section">
+          <div class="kpi-grid">
+            <div class="kpi"><small>Total Recaudado</small><strong id="kpi-total">S/ 0.00</strong></div>
+            <div class="kpi"><small>Saldo por Cobrar</small><strong id="kpi-pendiente" class="text-amber">S/ 0.00</strong></div>
+            <div class="kpi"><small>En Efectivo (Caja)</small><strong id="kpi-efectivo">S/ 0.00</strong></div>
+            <div class="kpi"><small>En Yape / Plin</small><strong id="kpi-yape" class="text-purple">S/ 0.00</strong></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Rendición Mensual / Contador</span>
+              <button class="btn btn-primary btn-sm" id="btn-exportar-csv">Descargar Excel (CSV)</button>
+            </div>
+            <p class="meta">Exporta todos los pagos registrados con fecha, concepto y método de pago.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Últimos Abonos Registrados</div>
+            <div id="historial-pagos"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Registrar Abono -->
+  <div class="modal-bg" id="modal-abono">
+    <div class="modal">
+      <h3>Registrar Abono</h3>
+      <p class="meta" id="abono-info"></p>
+      <input type="hidden" id="abono-id" />
+      <div class="field">
+        <label>Monto que paga hoy (S/)</label>
+        <input type="number" id="abono-monto" placeholder="Ej: 50" min="1" />
+      </div>
+      <div class="field">
+        <label>Método de pago</label>
+        <select id="abono-metodo">
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="YAPE">Yape</option>
+          <option value="PLIN">Plin</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary flex-1" id="btn-guardar-abono">Guardar Abono</button>
+        <button class="btn btn-outline btn-cerrar-modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva Reserva -->
+  <div class="modal-bg" id="modal-reserva">
+    <div class="modal">
+      <h3>Nueva Reserva</h3>
+      <div class="field">
+        <label>Tipo de servicio</label>
+        <select id="res-tipo">
+          <option value="Boda">Boda (Exclusivo — bloquea horario)</option>
+          <option value="Bautizo">Bautizo (Exclusivo — bloquea horario)</option>
+          <option value="Misa Difunto Individual">Misa Difunto Individual (Exclusivo)</option>
+          <option value="Misa Comunitaria">Misa Comunitaria (Permite varios)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Titular (Novios / Difunto / Niño)</label>
+        <input type="text" id="res-titular" placeholder="Ej: Carlos y Ana" />
+      </div>
+      <div class="field">
+        <label>Bloque de horario (Hoy)</label>
+        <select id="res-hora">
+          <option value="09:00 a. m.">09:00 a. m.</option>
+          <option value="11:00 a. m.">11:00 a. m.</option>
+          <option value="04:00 p. m.">04:00 p. m.</option>
+          <option value="06:00 p. m.">06:00 p. m.</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Costo total (S/)</label>
+        <input type="number" id="res-costo" value="200" />
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary flex-1" id="btn-guardar-reserva">Guardar Reserva</button>
+        <button class="btn btn-outline btn-cerrar-modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
